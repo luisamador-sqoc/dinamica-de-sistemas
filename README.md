@@ -89,3 +89,7 @@ install.packages(c("DiagrammeR", "deSolve", "dplyr", "ggplot2", "ggraph", "ggrep
 - `justicia/flujo_casos_fiscalia.R`: Los valores de los cuatro escenarios provienen del Proyecto Integrador Aplicado (2021) del autor.
 - `comercio_mex_eua/comercio_escenarios_90_dias.R`: Versión más reciente de los tres modelos de comercio (abril de 2025).
 - `comercio_mex_eua/aranceles_borrador.mdl`: El archivo indica que fue generado con ChatGPT.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, adaptar y compartir este código, siempre que conserves el aviso de autoría. Los datos de terceros siguen las condiciones de su fuente.
