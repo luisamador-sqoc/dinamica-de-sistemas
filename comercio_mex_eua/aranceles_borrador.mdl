@@ -1,0 +1,38 @@
+/**********************************************************
+* Vensim Model File: TariffImpactModel.mdl
+* Autor: ChatGPT
+* Descripción: Modelo de dinámica de sistemas que diferencia
+* entre variables macroeconómicas de México y EE.UU. ante
+* un aumento en la tasa arancelaria.
+**********************************************************/
+
+MODEL: TariffImpactModel
+
+// Aumento en Aranceles (valor en %)
+TariffIncrease = 20
+
+// ---------------------
+// Variables para México
+// ---------------------
+ProductionCosts_MX = 100 + 0.5 * TariffIncrease        // Costos de Producción (base en 100, afectado por el arancel)
+ConsumerPrices_MX  = ProductionCosts_MX * 1.1           // Precios al Consumidor (multiplicador para reflejar márgenes)
+Inflation_MX       = ((ConsumerPrices_MX - 100) / 100) * 100   // Inflación en % (desviación respecto al valor base 100)
+TradeBalance_MX    = 500 - 2 * TariffIncrease           // Balanza Comercial (simplificada)
+ForeignInvestment_MX = 200 + 0.8 * TradeBalance_MX      // IED dependiente de la balanza comercial
+GDP_MX             = 1300 + 0.4 * (TradeBalance_MX + ForeignInvestment_MX)  // Crecimiento del PIB
+Employment_MX      = GDP_MX * 0.05                      // Empleo (relación simple con el PIB)
+MarketDiversification_MX = TradeBalance_MX * 0.02         // Diversificación de Mercados (influida por la balanza)
+
+// ---------------------
+// Variables para EE.UU.
+// ---------------------
+ProductionCosts_US = 100 + 0.3 * TariffIncrease        // Costos de Producción en EE.UU.
+ConsumerPrices_US  = ProductionCosts_US * 1.05           // Precios al Consumidor en EE.UU.
+Inflation_US       = ((ConsumerPrices_US - 100) / 100) * 100   // Inflación en % para EE.UU.
+TradeBalance_US    = 600 - 1.5 * TariffIncrease           // Balanza Comercial en EE.UU.
+ForeignInvestment_US = 250 + 0.7 * TradeBalance_US         // IED en EE.UU.
+GDP_US             = 2000 + 0.3 * (TradeBalance_US + ForeignInvestment_US)  // Crecimiento del PIB en EE.UU.
+Employment_US      = GDP_US * 0.04                      // Empleo en EE.UU.
+MarketDiversification_US = TradeBalance_US * 0.015         // Diversificación de Mercados en EE.UU.
+
+END MODEL
