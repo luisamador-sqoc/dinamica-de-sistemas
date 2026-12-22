@@ -48,6 +48,6 @@ install.packages(c("DiagrammeR", "deSolve", "dplyr", "ggplot2", "ggraph", "ggrep
 ## Notas
 
 - `comercio_mex_eua/comercio_modelo_interconectado.R`: Al original le faltaba la llave que cierra model_sep(); se agregó aquí.
-- `justicia/flujo_casos_fiscalia.R`: La comparación final usa out1 a out4, que no se crean en el script: hay que correr la simulación una vez por escenario, guardando cada resultado, antes de esa parte.
+- `justicia/flujo_casos_fiscalia.R`: Los valores de los cuatro escenarios provienen del Proyecto Integrador Aplicado (2021) del autor.
 - `comercio_mex_eua/comercio_escenarios_90_dias.R`: Versión más reciente de los tres modelos de comercio (abril de 2025).
 - `comercio_mex_eua/aranceles_borrador.mdl`: El archivo indica que fue generado con ChatGPT.

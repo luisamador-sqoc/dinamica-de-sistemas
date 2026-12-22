@@ -4,7 +4,7 @@
 # Entradas: ninguna
 # Salidas: en pantalla
 # Paquetes: deSolve, ggplot2
-# Nota: La comparación final usa out1 a out4, que no se crean en el script: hay que correr la simulación una vez por escenario, guardando cada resultado, antes de esa parte.
+# Nota: Los valores de los cuatro escenarios provienen del Proyecto Integrador Aplicado (2021) del autor.
 # Ejecutar desde la carpeta principal del repositorio.
 # ======================================================================
 
@@ -175,18 +175,19 @@ Societal.Aging<- function(t, state, parameters) {
   })
 }
 
+# Calibración base (escenario 1)
 parameters<- c(delitos.denunciados = 10 , #delitos por día
                
                ## Porcentajes de derivación de casos
                porcentaje.reactivacion.UAC = 0.1/100 , # % casos que coinciden con patrones criminales
-               porcentaje.efectividad.MASC = 90/100 , # % de casos resueltos por acuerdo reparatorio
+               porcentaje.efectividad.MASC = 70/100 , # % de casos resueltos por acuerdo reparatorio
                #relacionadas: toma de decisión temprana, donde la suma debe ser = 1
                porcentaje.criterio.oportunidad = 1/100 , # % de decisiones para Criterios de oportunidad
                porcentaje.no.ejercicio = 9/100 , # % de decisiones para No Ejercicio de la Acción Penal
                porcentaje.abstencion.investigar = 10/100 , # % de decisiones para Abstención a Investigar
                porcentaje.archivo.temporal = 40/100 , # % de derivaciones para Archivo Temporal
-               porcentaje.derivados.MASC = 25/100 , # % de derivaciones para Justicia Alternativa
-               porcentaje.investigaciones.iniciales = 15/100 , # % de investigaciones iniciales
+               porcentaje.derivados.MASC = 15/100 , # % de derivaciones para Justicia Alternativa
+               porcentaje.investigaciones.iniciales = 25/100 , # % de investigaciones iniciales
                #relacionadas: investigación inicial, donde la suma debe ser = 1
                porcentaje.periciales.iniciales = 35/100 , # % de casos que requieren periciales iniciales
                porcentaje.actos.investigacion = 65/100 , # % de casos que requieren actos de inv iniciales
@@ -222,10 +223,10 @@ parameters<- c(delitos.denunciados = 10 , #delitos por día
                ## Duración promedio por actividad en 8 horas laborales por día
                tiempo.promedio.toma.denuncia = 2/8 , # fracción del día para toma de denuncia = 2 horas
                tiempo.promedio.analisis.criminal = 10 , # días para hacer un boletín de inteligencia
-               tiempo.promedio.mediacion = 15 , # días para celebrar la sesión conjunta de mediación
+               tiempo.promedio.mediacion = 21 , # días para celebrar la sesión conjunta de mediación
                tiempo.promedio.primeras.periciales = 1 , # días para realizar una diligencia pericial
                tiempo.promedio.primeros.actos = 2 , # días para realizar un acto de investigación
-               tiempo.promedio.integracion = 3 , # días para garantizar estandar probatorio mín requerido
+               tiempo.promedio.integracion = 5 , # días para garantizar estandar probatorio mín requerido
                tiempo.promedio.judicializar = 10 , # días entre la solicitud de audiencia y su celebración
                tiempo.promedio.periciales.comp = 15 , # días para realizar una pericial complementaria
                tiempo.promedio.actos.inv.comp = 20 , # días para realizar un acto de inv complementario
@@ -241,10 +242,10 @@ parameters<- c(delitos.denunciados = 10 , #delitos por día
                
                ## Personal disponible
                fiscales.atencion.temprana = 10 , # Fiscales de la Unidad de Atención Temprana
-               fiscales.investigacion = 12, # Fiscales de la Unidad de Atención Temprana
+               fiscales.investigacion = 8 , # Fiscales de las Unidades de Investigación
                fiscales.litigacion = 10 , # Fiscales dedicados a litigar en audiencias SCP, PA o JO
                analistas.criminales = 6 , # Analistas Criminales dedicados a inteligencia criminal
-               facilitadores.MASC = 12 , # Facilitadores de Mecanismos Alternativos 
+               facilitadores.MASC = 8 , # Facilitadores de Mecanismos Alternativos 
                peritos = 5 , # Peritos criminalistas de diversas especialidades
                policias.investigacion = 7 ) # Policías de investigación adscritos a la Fiscalía
 
@@ -267,25 +268,50 @@ plot(out, which=c("tInvIniciales", "tjudicializacion"),
      ylab = c("Investigaciones iniciadas por día", "Investigaciones judicializadas por día"))
 
 
-# Escenarios
+# Escenarios ####
+
+# Corre el modelo con la calibración base y los cambios de cada escenario
+simular_escenario <- function(nombre, cambios = c()) {
+  stopifnot(all(names(cambios) %in% names(parameters)))
+  parametros <- parameters
+  parametros[names(cambios)] <- cambios
+  resultado <- data.frame(ode(y = InitialConditions,
+                              times = times,
+                              func = Societal.Aging,
+                              parms = parametros,
+                              method = intg.method))
+  resultado$Scenario <- nombre
+  resultado
+}
+
+# Aumento del 50% de personal
+cambios.personal <- c(facilitadores.MASC = 12 ,    # antes 8
+                      fiscales.investigacion = 12) # antes 8
+
+# Aumento de efectividad y reducción de tiempos
+cambios.efectividad <- c(porcentaje.efectividad.MASC = 90/100 ,          # antes 70%
+                         porcentaje.derivados.MASC = 25/100 ,            # antes 15%
+                         porcentaje.investigaciones.iniciales = 15/100 , # antes 25%
+                         tiempo.promedio.mediacion = 15 ,                # antes 21 días
+                         tiempo.promedio.integracion = 3)                # antes 5 días
 
 # Escenario 1 - Modelo original
-out1 <- data.frame(out1)
-out1$Scenario <- "E1"
+out1 <- simular_escenario("E1")
 
-# Escenario 2 - Aumento del 50% de personal 
-out2 <- data.frame(out2)
-out2$Scenario <- "E2"
+# Escenario 2 - Aumento del 50% de personal
+out2 <- simular_escenario("E2", cambios.personal)
 
 # Escenario 3 - Aumento de efectividad y reducción de tiempos
-out3 <- data.frame(out3)
-out3$Scenario <- "E3"
+out3 <- simular_escenario("E3", cambios.efectividad)
 
 # Escenario 4 - Combinación de escenarios 2 y 3
-out4 <- data.frame(out4)
-out4$Scenario <- "E4"
+out4 <- simular_escenario("E4", c(cambios.personal, cambios.efectividad))
 
 gestion<- rbind(out1, out2, out3, out4)
+
+# Valores al final del año por escenario
+gestion[gestion$time == max(times),
+        c("Scenario", "acuerdos.reparatorios", "carpetas.integradas", "en.tramite")]
 
 # Gráfica de acuerdos reparatorios 
 ggplot(gestion, aes(x= time, y= acuerdos.reparatorios, color = Scenario)) + geom_line()
